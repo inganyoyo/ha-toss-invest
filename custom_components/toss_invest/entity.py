@@ -22,6 +22,16 @@ from .models import Holding
 _SUPPORTS_VIA_DEVICE_ID = "via_device_id" in DeviceInfo.__annotations__
 
 
+def _info_dict(info: Any) -> dict[str, Any]:
+    """Return device info as a plain dict.
+
+    Home Assistant 2026.12 turned DeviceInfo into a dataclass and deprecated
+    unpacking it (`**info`); older versions use a TypedDict.
+    """
+    as_dict = getattr(info, "as_dict", None)
+    return dict(as_dict()) if callable(as_dict) else dict(info)
+
+
 def _portfolio_device_info(entry_id: str) -> DeviceInfo:
     return DeviceInfo(
         identifiers={(DOMAIN, f"{entry_id}:portfolio")},
@@ -84,9 +94,9 @@ class TossInvestEntity(CoordinatorEntity[TossCoordinator[Any]], Entity):
         # Read when the platform registers the device, after `hass` is set. The
         # portfolio device may not exist yet, so get-or-create it (idempotent).
         portfolio = dr.async_get(self.hass).async_get_or_create(
-            config_entry_id=self._entry_id, **_portfolio_device_info(self._entry_id)
+            config_entry_id=self._entry_id, **_info_dict(_portfolio_device_info(self._entry_id))
         )
-        return DeviceInfo(**info, via_device_id=portfolio.id)  # type: ignore[typeddict-unknown-key,unused-ignore]
+        return DeviceInfo(**_info_dict(info), via_device_id=portfolio.id)  # type: ignore[typeddict-item,typeddict-unknown-key,unused-ignore]
 
     @property
     def holding(self) -> Holding | None:
