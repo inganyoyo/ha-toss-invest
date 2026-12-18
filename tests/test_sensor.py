@@ -269,3 +269,13 @@ async def test_missing_candle_data_returns_an_empty_diagnostic_payload(hass) -> 
     from custom_components.toss_invest.sensor import _candles
 
     assert _candles(entry.runtime_data, "TEST") == []
+
+
+async def test_exchange_rate_has_unit_and_measurement_state_class(hass) -> None:
+    await setup_integration(hass, api())
+    state = hass.states.get("sensor.toss_invest_portfolio_krw_usd_exchange_rate")
+
+    assert state is not None
+    assert state.attributes["unit_of_measurement"] == "KRW/USD"
+    assert state.attributes["state_class"] == "measurement"
+    assert float(state.state) > 0

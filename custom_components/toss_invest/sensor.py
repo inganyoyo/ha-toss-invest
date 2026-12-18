@@ -11,6 +11,7 @@ from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
     SensorEntityDescription,
+    SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory, PERCENTAGE, Platform
@@ -111,7 +112,13 @@ ACCOUNT_DESCRIPTIONS = (
     _description("top_three_concentration", "Top three concentration", percentage=True),
     _description("buying_power_krw", "KRW buying power", monetary=True),
     _description("buying_power_usd", "USD buying power", monetary=True),
-    _description("krw_usd_exchange_rate", "KRW USD exchange rate"),
+    SensorEntityDescription(
+        key="krw_usd_exchange_rate",
+        name="KRW USD exchange rate",
+        native_unit_of_measurement="KRW/USD",
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+    ),
     _description("kr_market_status", "KR market status"),
     _description("us_market_status", "US market status"),
     _description("data_freshness", "Data freshness", diagnostic=True, timestamp=True),
