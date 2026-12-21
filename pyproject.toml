@@ -9,6 +9,8 @@ dev = [
     "pytest",
     "pytest-asyncio",
     "pytest-homeassistant-custom-component",
+    # habluetooth 10 removed util.recover_adapter, which the test plugin still patches.
+    "habluetooth<10",
     "aioresponses",
     "ruff==0.15.21",
     "mypy==2.3.0",
