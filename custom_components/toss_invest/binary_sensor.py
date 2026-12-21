@@ -20,6 +20,7 @@ class TossWarningBinarySensor(TossInvestEntity, BinarySensorEntity):
     """Whether Toss reports any warning, including future warning codes."""
 
     entity_description = WARNING_DESCRIPTION
+    entity_domain = "binary_sensor"
     dependency_groups = ("holdings", "warnings")
 
     def __init__(self, runtime: TossInvestRuntimeData, entry_id: str, holding: Holding) -> None:

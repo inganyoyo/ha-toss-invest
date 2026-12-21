@@ -12,6 +12,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.util import slugify
 
 from .const import DOMAIN
 from .coordinator import TossCoordinator, TossInvestRuntimeData
@@ -53,11 +54,26 @@ def remove_registry_entries(
             registry.async_remove(entity_id)
 
 
+def holding_object_id(holding: Holding, key: str) -> str | None:
+    """Return an English object id for a holding whose name is not ASCII.
+
+    Home Assistant builds the entity id from the device name. A Korean stock name
+    becomes a romanized slug (e.g. `seupeiseux`), which is hard to read. The
+    symbol is ASCII and stable, so it is used instead. ASCII names keep the
+    default id.
+    """
+    if holding.name.isascii():
+        return None
+    return f"toss_{slugify(holding.symbol)}_{key}"
+
+
 class TossInvestEntity(CoordinatorEntity[TossCoordinator[Any]], Entity):
     """Base entity with non-secret registry identifiers and scoped dependencies."""
 
     _attr_has_entity_name = True
     dependency_groups: tuple[str, ...] = ("holdings",)
+    # Domain used for the suggested entity id of holding entities.
+    entity_domain: str = Platform.SENSOR
 
     def __init__(
         self,
@@ -74,6 +90,10 @@ class TossInvestEntity(CoordinatorEntity[TossCoordinator[Any]], Entity):
         if holding is None:
             self._attr_device_info = _portfolio_device_info(entry_id)
         else:
+            # Only a suggestion: an entity already in the registry keeps its id.
+            object_id = holding_object_id(holding, self.entity_description.key)
+            if object_id is not None:
+                self.entity_id = f"{self.entity_domain}.{object_id}"
             self._attr_device_info = DeviceInfo(
                 identifiers={(DOMAIN, f"{entry_id}:{key}")},
                 name=holding.name,
